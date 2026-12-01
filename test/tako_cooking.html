@@ -115,6 +115,8 @@
     body.touch.title #title-screen .pager{ display:none; }
     body.touch.title #title-screen .portnote{ display:block; }
   }
+  .testguide{ color:var(--neon-amber); border-color:var(--neon-amber); text-align:center; line-height:1.35; }
+  .testguide small{ font-size:10px; opacity:.85; letter-spacing:0; }
 </style>
 </head>
 <body>
@@ -161,7 +163,7 @@
       </div>
       <div class="portnote">ゲームはスマホを横向きにして遊びます  Play in landscape</div>
       <div class="navrow">
-        <a class="homelink" href="../index.html">◀ ゲーム一覧 ALL GAMES</a>
+        <a class="homelink testguide" href="../index.html">テスト版に疲れたらこちらへ ▶ 完成版のタコゲームで遊ぶ<br><small>Tired of testing? Play the finished TAKO games</small></a>
         <button class="pager" id="pager"><span class="dots"><i></i><i></i></span><span class="lbl"></span></button>
       </div>
     </div>
@@ -173,6 +175,7 @@
     <p id="final-score">SCORE: 0</p>
     <p id="final-detail"></p>
     <div class="btnrow"><button class="arcade" id="retry-btn">RETRY</button><button class="arcade" id="title-btn">TITLE</button></div>
+    <a class="homelink testguide" href="../index.html">テスト版に疲れたらこちらへ ▶ 完成版のタコゲームで遊ぶ<br><small>Tired of testing? Play the finished TAKO games</small></a>
   </div>
 </div>
 
