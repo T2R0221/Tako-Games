@@ -15,9 +15,12 @@
   :root{ --deep1:#020617; --deep2:#031b2e; --neon-cyan:#26ffe6; --neon-pink:#ff2e88; --neon-amber:#ffb703; --tako-red:#e05a5a; }
   html,body{ margin:0; padding:0; height:100%; background:#000; overflow:hidden;
     font-family:'Courier New','MS Gothic',monospace; -webkit-user-select:none; user-select:none; touch-action:none; }
-  body{ display:flex; align-items:center; justify-content:center; }
+  body{ display:flex; align-items:center; justify-content:center; box-sizing:border-box;
+    /* keep everything out of the notch / Dynamic Island, the home bar and Safari's toolbars */
+    --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px); --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
+    padding:var(--sat) var(--sar) var(--sab) var(--sal); height:100vh; height:100dvh; }
   /* landscape play area 860:400, fitted inside the window */
-  #wrap{ position:relative; flex:none; width:min(100vw, calc(100vh * 860 / 400), 1100px); aspect-ratio:860 / 400;
+  #wrap{ position:relative; flex:none; width:min(calc(100vw - var(--sal) - var(--sar)), calc((100vh - var(--sat) - var(--sab)) * 860 / 400), 1100px); width:min(calc(100vw - var(--sal) - var(--sar)), calc((100dvh - var(--sat) - var(--sab)) * 860 / 400), 1100px); aspect-ratio:860 / 400;
     background:radial-gradient(ellipse at 50% 0%, var(--deep2) 0%, var(--deep1) 55%, #000 100%); }
   canvas{ display:block; width:100%; height:100%;
     box-shadow:0 0 0 2px #0b3a4a, 0 0 40px 6px rgba(38,255,230,0.25); }
