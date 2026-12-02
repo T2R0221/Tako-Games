@@ -20,7 +20,7 @@
     --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px); --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
     padding:var(--sat) var(--sar) var(--sab) var(--sal); height:100vh; height:100dvh; }
   /* landscape play area 860:400, fitted inside the window */
-  #wrap{ position:relative; flex:none; width:min(calc(100vw - var(--sal) - var(--sar)), calc((100vh - var(--sat) - var(--sab)) * 860 / 400), 1100px); width:min(calc(100vw - var(--sal) - var(--sar)), calc((100dvh - var(--sat) - var(--sab)) * 860 / 400), 1100px); aspect-ratio:860 / 400;
+  #wrap{ position:relative; flex:none; width:min(calc(100vw - var(--sal) - var(--sar)), calc((100vh - var(--sat) - var(--sab)) * 450 / 840), 520px); width:min(calc(100vw - var(--sal) - var(--sar)), calc((100dvh - var(--sat) - var(--sab)) * 450 / 840), 520px); aspect-ratio:450 / 840;
     background:radial-gradient(ellipse at 50% 0%, var(--deep2) 0%, var(--deep1) 55%, #000 100%); }
   canvas{ display:block; width:100%; height:100%;
     box-shadow:0 0 0 2px #0b3a4a, 0 0 40px 6px rgba(38,255,230,0.25); }
@@ -104,29 +104,24 @@
     background:#020617; color:var(--neon-cyan); text-align:center; font-size:15px; text-shadow:0 0 6px var(--neon-cyan); }
   #rotate .ph{ width:40px; height:66px; border:3px solid var(--neon-cyan); border-radius:8px; animation:rot 2s ease-in-out infinite; }
   @keyframes rot{ 0%,30%{ transform:rotate(0); } 60%,100%{ transform:rotate(-90deg); } }
-  @media (orientation:portrait){ body.touch:not(.title) #rotate{ display:flex; } }
-  /* portrait phone, title: title above, how-to-play below, no paging */
-  #title-screen .portnote{ display:none; font-size:12px; color:var(--neon-amber); }
-  @media (orientation:portrait){
-    body.touch.title{ align-items:flex-start; }   /* fryer animation stays visible at the top */
-    body.touch.title #title-screen{ position:fixed; top:calc(100vw * 400 / 860); justify-content:center; gap:14px; padding:14px 10px; background:#020617; }
-    body.touch.title #title-screen .pages{ flex:none; flex-direction:column; gap:14px; }
-    body.touch.title #title-screen .page{ display:flex; animation:none; }
-    body.touch.title #title-screen .p0 h1{ font-size:min(9vw, 40px); }
-    body.touch.title #title-screen p.jp{ font-size:min(3.3vw, 14px); }
-    body.touch.title #title-screen p.en{ font-size:min(2.6vw, 12px); }
-    body.touch.title #title-screen .pager{ display:none; }
-    body.touch.title #title-screen .portnote{ display:block; }
-  }
+  /* portrait layout: title above, how-to-play below, no paging; fryer animation in the top part */
+  #title-screen{ top:24%; justify-content:flex-start; gap:12px; padding:12px 8px; background:#020617; cursor:default; }
+  #title-screen .pages{ flex:none; flex-direction:column; gap:12px; }
+  #title-screen .page{ display:flex !important; animation:none; }
+  #title-screen .p0 h1{ font-size:min(8vw, 34px); }
+  #title-screen p.jp{ font-size:min(3vw, 13px); }
+  #title-screen p.en{ font-size:min(2.3vw, 10.5px); }
+  #title-screen .pager, #status, .edge{ display:none !important; }
+  #topbar{ flex-wrap:wrap; row-gap:4px; }
+  #hud{ gap:8px; font-size:11px; letter-spacing:0; }
   .testguide{ color:var(--neon-amber); border-color:var(--neon-amber); text-align:center; line-height:1.35; }
   .testguide small{ font-size:10px; opacity:.85; letter-spacing:0; }
 </style>
 <script data-goatcounter="https://t2r0.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
-<div id="rotate"><div class="ph"></div><div>スマホを横向きにしてください<br>Please rotate your phone</div></div>
 <div id="wrap">
-  <canvas id="game" width="860" height="400"></canvas>
+  <canvas id="game" width="450" height="840"></canvas>
   <div id="scanlines"></div>
   <div id="topbar">
   <div id="hud">
@@ -145,7 +140,7 @@
   </div>
   <div class="edge" id="edge-l">◀</div>
   <div class="edge" id="edge-r">▶</div>
-  <div id="hint">← → 移動 · Z 包丁 · X 爪楊枝 · 1〜6 売り場ジャンプ · あとはクリック<br>← → move · Z knife · X toothpick · 1-6 jump · click the rest</div>
+  <div id="hint">Z 包丁 · X 爪楊枝 · あとはクリック<br>Z knife · X toothpick · click the rest</div>
 
   <div id="title-screen" data-page="0">
     <div class="pages">
@@ -157,7 +152,7 @@
       <div class="page p1">
         <p class="jp">タコさんウインナーを作ってお客さんに出そう！<br>冷蔵庫 → まな板 → フライヤー → カウンター<br>足と目、口を作ったら 揚げるよ でも 揚げ過ぎはNG！<br>お客さんがつまみなしで飲み潰れたら３人で閉店！<br>時間内に在庫を使い切ればコンプリート！</p>
         <p class="en">Make octopus wieners for your customers!<br>Fridge → board → fryer → counter<br>Make the legs, eyes and mouth, then fry  but don't over-fry!<br>3 customers drunk with no snacks close the shop!<br>Use up the stock in time for a COMPLETE!</p>
-        <p class="keys">← → 移動 / Z 包丁 / X 爪楊枝 / 1〜6 売り場ジャンプ<br>← → move / Z knife / X toothpick / 1-6 jump</p>
+        <p class="keys">Z 包丁 / X 爪楊枝 / あとはクリック<br>Z knife / X toothpick / click the rest</p>
       </div>
     </div>
     <div class="tbottom">
@@ -165,7 +160,6 @@
         <button class="arcade" id="start-easy">START 見習い<small>一部の作業が自動 EASY</small></button>
         <button class="arcade" id="start-pro">START 職人<small>全部手作業 PRO</small></button>
       </div>
-      <div class="portnote">ゲームはスマホを横向きにして遊びます  Play in landscape</div>
       <div class="navrow">
         <a class="homelink testguide" href="../index.html">テスト版に疲れたらこちらへ ▶ 完成版のタコゲームで遊ぶ<br><small>Tired of testing? Play the finished TAKO games</small></a>
         <button class="pager" id="pager"><span class="dots"><i></i><i></i></span><span class="lbl"></span></button>
@@ -196,6 +190,15 @@ for(let k=1;k<=4;k++){ bodyImg[k] = new Image(); bodyImg[k].src = "data:image/pn
 bodyImg[5] = new Image(); bodyImg[5].src = "data:image/png;base64," + IMG_B64.f1;
 bodyImg[6] = new Image(); bodyImg[6].src = "data:image/png;base64," + IMG_B64.f2;
 faceImg.src = "data:image/png;base64," + IMG_B64.face;
+// build every colour step of every shape ahead of time (a few per tick) so frying never stalls on it
+setTimeout(function warm(){
+  const jobs = []; [0,1,2,3,4,5,6].forEach(k=>{ for(let lv=0;lv<=20;lv++) jobs.push([k,lv]); });
+  (function step(){
+    let n = 0;
+    while(jobs.length && n<6){ const [k,lv] = jobs[0]; if(!tinted(k,lv)) break; jobs.shift(); n++; }
+    if(jobs.length) setTimeout(step, 16);
+  })();
+}, 200);
 const SPR_W = 230, SPR_H = 270;
 const FACE = { brow:[91,33,49,24], eyeL:[81,55,31,47], eyeR:[121,55,31,47], mouth:[101,98,31,47] };
 const CUT_X = [116, 88, 144];          // cut lines on the raw wiener (sprite px), centre first
@@ -416,7 +419,7 @@ const PLATE_SIZE = 6, PLATES = 3;
 const BOX_CAP = 6;            // E: disposal box. One more than this = shop closes
 const SEATS = 3;
 const COOK_MIN = 5, COOK_GOOD = 11, COOK_BURN = 16;   // s
-const CUT_TIME = 0.28, HOLE_TIME = 0.22;
+const CUT_TIME = 0.16, HOLE_TIME = 0.14;   // tool motion; taps made during it are queued, not lost
 let EAT_EACH = 1.3;
 const QUEUE_LAMPS = 8;        // lamps shown; the line itself has no limit
 const DRUNK_MAX = 3;          // this many collapsed customers = shop closes
@@ -455,12 +458,26 @@ const COUNTER_Y = 286;
 function seatX(i){ return 1470 + i*140; }
 const LAMPS = { x:1855, y:80 };
 
+/* ---------- portrait screen: stations placed as panels (src = kitchen coords, dst = screen) ---------- */
+const PANELS = [
+  { name:"counter", src:{x:1390,y:58,w:500,h:274},  dx:0,   dy:36,  k:0.9,  draw:[()=>drawCounter(ctx)] },
+  { name:"plates",  src:{x:1066,y:96,w:320,h:124},  dx:2,   dy:290, k:0.76, draw:[()=>drawPlates(ctx)] },
+  { name:"box",     src:{x:1108,y:230,w:234,h:106}, dx:252, dy:290, k:0.84, draw:[()=>drawBox(ctx)] },
+  { name:"fryer",   src:{x:668,y:86,w:384,h:242},   dx:33,  dy:388, k:1.0,  draw:[()=>drawFryer(ctx)] },
+  { name:"fridge",  src:{x:22,y:56,w:166,h:278},    dx:4,   dy:636, k:0.72, draw:[()=>drawFridge(ctx)] },
+  { name:"board",   src:{x:226,y:128,w:268,h:212},  dx:126, dy:650, k:0.72, draw:[()=>drawBoard(ctx)] },
+  { name:"bat",     src:{x:530,y:56,w:110,h:300},   dx:323, dy:628, k:0.68, draw:[()=>drawBat(ctx)] },
+];
+function panelAtScreen(x,y){ return PANELS.find(p=> x>=p.dx && x<=p.dx+p.src.w*p.k && y>=p.dy && y<=p.dy+p.src.h*p.k); }
+function panelAtWorld(x,y){ return PANELS.find(p=> x>=p.src.x-20 && x<=p.src.x+p.src.w+20 && y>=p.src.y-60 && y<=p.src.y+p.src.h+20); }
+function enterPanel(g,p){ g.translate(p.dx,p.dy); g.scale(p.k,p.k); g.translate(-p.src.x,-p.src.y); }
+
 /* ---------- state ---------- */
 let state, fridge, board, bat, fryer, plates, box, seats, queue, floaters, smokes, bubbles, camX = 0, camTarget = null, titleMode = true, tAll = 0, auto = false;
 function freshState(){
   state = { running:false, time:GAME_TIME, served:0, drunk:0, custNo:0, arriveT:1.0, ended:false };
   fridge = { stock:FRIDGE_STOCK };
-  board = { has:false, cuts:0, holes:0, lock:0, flash:0, kind:"" };
+  board = { has:false, cuts:0, holes:0, lock:0, flash:0, kind:"", queue:[] };
   bat = [];
   fryer = new Array(FRYER_SLOTS).fill(null);
   plates = new Array(PLATES).fill(0);
@@ -478,18 +495,18 @@ function boardDone(){ return board.has && board.cuts===3 && board.holes===3; }
 function actFridge(){
   if(board.has){ sfxNo(); addFloater(FRIDGE.x+75, FRIDGE.y+40, "まな板が使用中", "#ff8"); return; }
   if(fridge.stock<=0){ sfxNo(); return; }
-  fridge.stock--; board.has = true; board.cuts = 0; board.holes = 0; board.lock = 0.15;
+  fridge.stock--; board.has = true; board.cuts = 0; board.holes = 0; board.lock = 0.15; board.queue = [];
   tone(520,0.06,"square",0.08,780);
 }
 function actKnife(){
   if(!board.has){ sfxNo(); addFloater(BOARD.x+120, BOARD.y-6, "冷蔵庫から出して", "#ff8"); return; }
-  if(board.lock>0) return;
+  if(board.lock>0){ if(board.queue.length<6) board.queue.push("cut"); return; }
   if(board.cuts>=3){ sfxNo(); return; }
   board.cuts++; board.lock = CUT_TIME; board.flash = CUT_TIME; board.kind = "cut"; sfxCut();
 }
 function actPick(){
   if(!board.has){ sfxNo(); addFloater(BOARD.x+120, BOARD.y-6, "冷蔵庫から出して", "#ff8"); return; }
-  if(board.lock>0) return;
+  if(board.lock>0){ if(board.queue.length<6) board.queue.push("hole"); return; }
   if(board.holes>=3){ sfxNo(); return; }
   board.holes++; board.lock = HOLE_TIME; board.flash = HOLE_TIME; board.kind = "hole"; sfxPoke();
 }
@@ -562,19 +579,14 @@ statusEl.addEventListener("click", ()=>jumpTo(5));
 // canvas: drag = scroll, tap = action
 let drag = null;
 function toCanvas(e){ const r = canvas.getBoundingClientRect(); return { x:(e.clientX-r.left)*VW/r.width, y:(e.clientY-r.top)*VH/r.height }; }
-canvas.addEventListener("pointerdown", e=>{ const p=toCanvas(e); drag = { x0:p.x, cam0:camX, moved:false, id:e.pointerId }; try{ canvas.setPointerCapture(e.pointerId); }catch(_){} });
-canvas.addEventListener("pointermove", e=>{
-  if(!drag) return; const p=toCanvas(e);
-  if(Math.abs(p.x-drag.x0) > 10) drag.moved = true;
-  if(drag.moved){ camTarget = null; camX = clampCam(drag.cam0 - (p.x-drag.x0)); }
+canvas.addEventListener("pointerdown", e=>{
+  e.preventDefault();
+  if(!state.running) return;
+  if(!actx || actx.state!=="running" || !silentEl || silentEl.paused) ensureAudio();
+  const r = canvas.getBoundingClientRect(), x = (e.clientX-r.left)*VW/r.width, y = (e.clientY-r.top)*VH/r.height;
+  const p = panelAtScreen(x,y); if(!p) return;
+  tapWorld(p.src.x + (x-p.dx)/p.k, p.src.y + (y-p.dy)/p.k);
 });
-canvas.addEventListener("pointerup", e=>{
-  if(!drag) return; const p=toCanvas(e), moved = drag.moved; drag = null;
-  if(moved || !state.running) return;
-  ensureAudio();
-  tapWorld(p.x + camX, p.y);
-});
-canvas.addEventListener("pointercancel", ()=>{ drag = null; });
 function inR(x,y,r,pad){ pad=pad||0; return x>=r.x-pad && x<=r.x+r.w+pad && y>=r.y-pad && y<=r.y+r.h+pad; }
 function tapWorld(x,y){
   if(inR(x,y,FRIDGE)) return actFridge();
@@ -598,8 +610,7 @@ function update(dt){
   tAll += dt;
   // camera
   const sp = 700;
-  if(hold.l) camX = clampCam(camX - sp*dt);
-  if(hold.r) camX = clampCam(camX + sp*dt);
+
   if(camTarget!==null){ camX += (camTarget-camX)*Math.min(1, dt*10); if(Math.abs(camTarget-camX)<1){ camX=camTarget; camTarget=null; } }
   bubbles.forEach(b=>{ b.y -= dt*(12+b.r*6); b.life -= dt*0.8; });
   for(let i=0;i<bubbles.length;i++) if(bubbles[i].life<=0 || bubbles[i].y<FRY.y+18) bubbles[i] = newBubble(false);
@@ -607,11 +618,11 @@ function update(dt){
   smokes.forEach(s=>{ s.t -= dt; s.y -= dt*30; }); smokes = smokes.filter(s=>s.t>0);
   if(titleMode){ updateDemo(dt); return; }
   if(!state.running) return;
-  if(portraitPhone()) return;   // wait (clock stopped) until the phone is turned sideways
 
   state.time -= dt;
   if(state.time <= 0){ state.time = 0; endGame("time"); return; }
   if(board.lock>0) board.lock -= dt;
+  if(board.lock<=0 && board.queue.length){ const a = board.queue.shift(); if(a==="cut") actKnife(); else actPick(); }
   if(board.flash>0) board.flash -= dt;
   fryer.forEach((f,i)=>{
     if(!f) return; f.t += dt;
@@ -688,6 +699,15 @@ function demoInit(){
 }
 
 /* ---------- render ---------- */
+let floorCv = null;
+function floorCanvas(){
+  if(floorCv) return floorCv;
+  floorCv = document.createElement("canvas"); floorCv.width = VW; floorCv.height = VH;
+  const g = floorCv.getContext("2d");
+  g.fillStyle = "#0c1824"; g.fillRect(0,0,VW,VH);
+  g.fillStyle = "#11202e"; for(let x=0;x<VW;x+=30) for(let y=0;y<VH;y+=30) g.fillRect(x+1,y+1,28,28);
+  return floorCv;
+}
 function rr(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
 function label(g, x, y, jp, en, col){
   g.textAlign="center"; g.font="bold 13px 'MS Gothic', monospace"; g.fillStyle = col||"#cfe";
@@ -701,18 +721,37 @@ function render(){
   if(titleMode){
     g.fillStyle = "#0c1824"; g.fillRect(0,0,VW,VH);
     g.fillStyle = "#11202e"; for(let x=0;x<VW;x+=30) for(let y=0;y<VH;y+=30) g.fillRect(x+1,y+1,28,28);
-    const cx = FRY.x+FRY.w/2, cy = FRY.y+FRY.h/2, k = 1.25;
-    g.translate(VW/2, VH/2+18); g.scale(k,k); g.translate(-cx, -cy);
+    const cx = FRY.x+FRY.w/2, cy = FRY.y+FRY.h/2, k = 1.05;
+    g.translate(VW/2, 105); g.scale(k,k); g.translate(-cx, -cy);
     drawFryer(g);
-  } else {
-    g.translate(-Math.round(camX), 0);
-    drawBack(g);
-    drawFridge(g); drawBoard(g); drawBat(g); drawFryer(g); drawPlates(g); drawBox(g); drawCounter(g);
+    smokes.forEach(s=>{ g.globalAlpha = Math.max(0,s.t/1.2)*0.5; g.fillStyle="#bbb"; g.beginPath(); g.arc(s.x,s.y,6+(1.2-s.t)*8,0,7); g.fill(); });
+    g.globalAlpha = 1; g.restore(); return;
   }
-  smokes.forEach(s=>{ g.globalAlpha = Math.max(0,s.t/1.2)*0.5; g.fillStyle="#bbb"; g.beginPath(); g.arc(s.x,s.y,6+(1.2-s.t)*8,0,7); g.fill(); });
-  g.globalAlpha = 1;
+  // kitchen floor
+  g.drawImage(floorCanvas(), 0, 0);
+  // shop interior behind the counter
+  g.save(); enterPanel(g, PANELS[0]);
+  g.fillStyle = "#1a1030"; g.fillRect(1390, 0, 520, COUNTER_Y);
+  g.fillStyle = "#2a1a44"; for(let x=1390;x<1900;x+=48) g.fillRect(x,0,2,COUNTER_Y);
+  g.fillStyle = "#7a1b2a"; for(let i=0;i<5;i++){ rr(g, 1560+i*28, 58, 25, 40, 3); g.fill(); }
+  g.fillStyle = "#ffe6c0"; g.font = "bold 17px 'MS Gothic', monospace"; g.textAlign="center";
+  ["た","こ","さ","ん","屋"].forEach((c,i)=>g.fillText(c, 1573+i*28, 84));
+  g.restore();
+  PANELS.forEach(p=>{
+    g.save(); enterPanel(g,p);
+    g.beginPath(); g.rect(p.src.x, p.src.y, p.src.w, p.src.h); g.clip();
+    p.draw.forEach(f=>f());
+    if(p.name==="fryer") smokes.forEach(s=>{ g.globalAlpha = Math.max(0,s.t/1.2)*0.5; g.fillStyle="#bbb"; g.beginPath(); g.arc(s.x,s.y,6+(1.2-s.t)*8,0,7); g.fill(); });
+    g.globalAlpha = 1;
+    g.restore();
+  });
+  // messages: shown at the panel they belong to, at a readable size
   g.textAlign="center"; g.font="bold 14px 'MS Gothic', monospace";
-  floaters.forEach(f=>{ g.globalAlpha=Math.min(1,f.t*2); g.fillStyle="#000"; g.fillText(f.text,f.x+1,f.y+1); g.fillStyle=f.col; g.fillText(f.text,f.x,f.y); });
+  floaters.forEach(f=>{
+    const p = panelAtWorld(f.x,f.y); if(!p) return;
+    const x = Math.max(60, Math.min(VW-60, p.dx+(f.x-p.src.x)*p.k)), y = p.dy+(f.y-p.src.y)*p.k;
+    g.globalAlpha=Math.min(1,f.t*2); g.fillStyle="#000"; g.fillText(f.text,x+1,y+1); g.fillStyle=f.col; g.fillText(f.text,x,y);
+  });
   g.globalAlpha = 1;
   g.restore();
 }
@@ -760,7 +799,7 @@ function drawBoard(g){
     const cx = b.x + b.w/2, cy = b.y + b.h/2;
     drawWienerLying(g, cx, cy, 104, board.cuts, board.holes);
     if(board.flash>0){
-      const a = board.flash/0.28; g.strokeStyle = `rgba(255,255,255,${a})`; g.lineWidth = 4; g.beginPath();
+      const a = board.flash/Math.max(CUT_TIME,HOLE_TIME); g.strokeStyle = `rgba(255,255,255,${a})`; g.lineWidth = 4; g.beginPath();
       // lying wiener: head on the left, legs on the right. sprite (sx,sy) -> ((sy-135)*k, -(sx-115)*k)
       const k = 104/SPR_W;
       if(board.kind==="cut"){ const sx = CUT_X[board.cuts-1]; g.moveTo(cx+(186-135)*k, cy-(sx-115)*k); g.lineTo(cx+(258-135)*k, cy-(sx-115)*k); }
@@ -914,8 +953,12 @@ function drawCustomer(g, c, x){
 }
 
 /* ---------- HUD ---------- */
+let lastHud = "";
 function updateHud(){
   const t = Math.ceil(state.time), el = document.getElementById("time");
+  // only touch the page when a number actually changed (rewriting it every frame costs time on phones)
+  const key = [t, state.served, box.n, fridge.stock, state.drunk].join(",");
+  if(key === lastHud) return; lastHud = key;
   el.textContent = Math.floor(t/60) + ":" + String(t%60).padStart(2,"0");
   el.parentNode.classList.toggle("warn", t<=20);
   document.getElementById("served").textContent = state.served;
