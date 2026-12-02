@@ -150,8 +150,8 @@
         <div style="font-size:12px;letter-spacing:2px;color:#ff2e88;border:1px solid #ff2e88;border-radius:6px;padding:2px 8px;">テスト版 TEST VERSION</div>
       </div>
       <div class="page p1">
-        <p class="jp">タコさんウインナーを作ってお客さんに出そう！<br>冷蔵庫 → まな板 → フライヤー → カウンター<br>足と目、口を作ったら 揚げるよ でも 揚げ過ぎはNG！<br>お客さんがつまみなしで飲み潰れたら３人で閉店！<br>時間内に在庫を使い切ればコンプリート！</p>
-        <p class="en">Make octopus wieners for your customers!<br>Fridge → board → fryer → counter<br>Make the legs, eyes and mouth, then fry  but don't over-fry!<br>3 customers drunk with no snacks close the shop!<br>Use up the stock in time for a COMPLETE!</p>
+        <p class="jp">タコさんウインナーを作ってお客さんに出そう！<br>冷蔵庫 → まな板 → フライヤー → カウンター<br>足と目、口を作ったら 揚げるよ でも 揚げ過ぎはNG！<br>お客さんがつまみなしで飲み潰れたら３人で閉店！<br>３分で何人のお客さんに出せるか勝負！</p>
+        <p class="en">Make octopus wieners for your customers!<br>Fridge → board → fryer → counter<br>Make the legs, eyes and mouth, then fry  but don't over-fry!<br>3 customers drunk with no snacks close the shop!<br>How many customers can you serve in 3 minutes?</p>
         <p class="keys">Z 包丁 / X 爪楊枝 / あとはクリック<br>Z knife / X toothpick / click the rest</p>
       </div>
     </div>
@@ -412,7 +412,7 @@ const ctx = canvas.getContext("2d");
 const VW = canvas.width, VH = canvas.height;
 
 /* ---------- rules (provisional numbers) ---------- */
-const GAME_TIME = 180;        // s
+let GAME_TIME = 180;        // s  (bot test, arrivals every 14-22s: fast 8 / average 5 / slow 3 customers)
 const BAT_SIZE = 7;           // C: prepared wieners waiting to be fried
 const FRYER_SLOTS = 10;
 const PLATE_SIZE = 6, PLATES = 3;
@@ -423,10 +423,10 @@ const CUT_TIME = 0.16, HOLE_TIME = 0.14;   // tool motion; taps made during it a
 let EAT_EACH = 1.3;
 const QUEUE_LAMPS = 8;        // lamps shown; the line itself has no limit
 const DRUNK_MAX = 3;          // this many collapsed customers = shop closes
-const FRIDGE_STOCK = 30;      // perfect play uses about 36 in GAME_TIME (bot test): 80% = 29 -> 30 (5 plates)
+const FRIDGE_STOCK = 120;      // large on purpose: the score is customers served in GAME_TIME (fast play uses ~55)
 let SPEED = 1, NO_END = false;
 let drinkLimit = n => Math.max(45, 75 - n*4);     // s a seated customer can wait before collapsing
-let arriveGap = () => 24 + Math.random()*10;       // s between arrivals (the line keeps growing while time remains)
+let arriveGap = () => 14 + Math.random()*8;        // s between arrivals (the line keeps growing while time remains)
 
 /* ---------- stages (world x) ---------- */
 const ST = [
