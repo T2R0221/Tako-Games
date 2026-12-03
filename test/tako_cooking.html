@@ -540,7 +540,9 @@ function actFry(i){
 }
 function actServe(pi){
   if(plates[pi] < PLATE_SIZE){ sfxNo(); const p=platePos(pi); addFloater(p.x, p.y-50, "あと"+(PLATE_SIZE-plates[pi])+"個", "#ff8"); return; }
-  const si = seats.findIndex(c=>c && c.st==="wait");
+  // the customer who sat down first (has waited longest) gets the plate, whichever seat they are in
+  let si = -1;
+  seats.forEach((c,i)=>{ if(c && c.st==="wait" && (si<0 || c.no < seats[si].no)) si = i; });
   if(si<0){ sfxNo(); const p=platePos(pi); addFloater(p.x, p.y-50, "待っている客なし", "#ff8"); return; }
   plates[pi] = 0;
   const c = seats[si]; c.st = "eat"; c.plate = PLATE_SIZE; c.eatT = EAT_EACH;
@@ -646,7 +648,7 @@ function updateCustomers(dt, demo){
   for(let i=0;i<SEATS;i++){
     if(!seats[i] && queue>0){
       queue--;
-      seats[i] = { st:"in", t:0, drink:0, limit:drinkLimit(state.custNo), plate:0, eatT:0, fall:0, sip:Math.random()*3, look:state.custNo%4 };
+      seats[i] = { no:state.custNo, st:"in", t:0, drink:0, limit:drinkLimit(state.custNo), plate:0, eatT:0, fall:0, sip:Math.random()*3, look:state.custNo%4 };
       state.custNo++;
       break;   // one per frame so they appear one after another
     }
