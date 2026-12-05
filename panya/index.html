@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>パン屋の前で大げんか!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@700;900&display=swap">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#2b2a27;overflow:hidden}
+body{font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#111;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#app{position:relative;max-width:480px;height:100dvh;margin:0 auto;background:#f6f4ee;overflow:hidden;display:flex;flex-direction:column}
+.dela{font-family:'Dela Gothic One',system-ui,sans-serif}
+/* HUD */
+#hud{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:3px solid #111;background:#fff;font-weight:900}
+#hud .score{font-size:22px}
+#hearts{display:flex;gap:4px}
+#hearts svg{width:22px;height:22px}
+#timebar{height:6px;background:#ddd}
+#timefill{height:100%;background:#111;width:100%;transition:width .2s linear}
+/* field */
+#field{position:relative;flex:1;overflow:hidden;background:repeating-linear-gradient(90deg,#f6f4ee 0 46px,#efece4 46px 48px)}
+.cust{position:absolute;width:96px;display:flex;flex-direction:column;align-items:center;cursor:pointer;animation:enter .35s ease-out}
+.cust img{height:110px;mix-blend-mode:multiply;pointer-events:none}
+.cust .pat{width:70px;height:7px;border:2px solid #111;border-radius:4px;margin-top:2px;background:#fff;overflow:hidden}
+.cust .pat i{display:block;height:100%;background:#111}
+.cust.rare::before{content:'レア客!';position:absolute;top:-14px;font-size:13px;font-weight:900;background:#111;color:#fff;padding:1px 6px;border-radius:8px}
+.cust.leave{animation:leave .35s ease-in forwards;pointer-events:none}
+.cust.served{animation:served .4s ease-in forwards;pointer-events:none}
+@keyframes enter{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@keyframes leave{to{opacity:0;transform:translateY(-20px) scale(.8)}}
+@keyframes served{30%{transform:scale(1.15)}to{opacity:0;transform:translateY(60px) scale(.5)}}
+.cloud{position:absolute;width:150px;height:170px;cursor:pointer;animation:enter .2s ease-out, wobble .25s infinite alternate}
+.cloud img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;pointer-events:none}
+.cloud .sfx{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font-family:'Dela Gothic One',sans-serif;font-size:22px;white-space:nowrap;text-shadow:2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff}
+.cloud .hp{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);display:flex;gap:3px}
+.cloud .hp b{width:12px;height:12px;border-radius:50%;background:#111;border:2px solid #fff}
+.cloud .ring{position:absolute;left:10px;right:10px;bottom:14px;height:6px;background:#fff;border:2px solid #111;border-radius:4px;overflow:hidden}
+.cloud .ring i{display:block;height:100%;background:#c0392b}
+.cloud.hit{transform:scale(.92)}
+@keyframes wobble{from{rotate:-3deg}to{rotate:3deg}}
+.pop{position:absolute;font-family:'Dela Gothic One',sans-serif;font-size:24px;pointer-events:none;animation:pop .8s ease-out forwards;text-shadow:2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff;white-space:nowrap}
+@keyframes pop{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-50px)}}
+.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+/* shop */
+#shop{position:relative;height:170px;border-top:3px solid #111;background:#fff}
+#awning{height:22px;background:repeating-linear-gradient(90deg,#111 0 24px,#fff 24px 48px);border-bottom:3px solid #111}
+#sign{position:absolute;left:12px;top:34px;writing-mode:vertical-rl;font-family:'Dela Gothic One',sans-serif;font-size:18px;border:3px solid #111;padding:8px 4px;background:#fff}
+#hanako{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:140px;mix-blend-mode:multiply}
+#say{position:absolute;right:10px;top:34px;max-width:150px;background:#fff;border:2.5px solid #111;border-radius:18px;padding:8px 12px;font-weight:900;font-size:15px;line-height:1.35;opacity:0;transition:opacity .15s}
+#say.on{opacity:1}
+/* overlays */
+.screen{position:absolute;inset:0;background:#f6f4ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;z-index:10}
+.screen.hide{display:none}
+.screen h1{margin:0;font-family:'Dela Gothic One',sans-serif;font-size:34px;line-height:1.15}
+.screen img{height:170px;mix-blend-mode:multiply}
+.rules{background:#fff;border:3px solid #111;border-radius:12px;padding:12px 16px;text-align:left;font-size:15px;line-height:1.6;max-width:340px}
+.rules p{margin:0}
+.btn{font-family:'Dela Gothic One',sans-serif;font-size:22px;background:#111;color:#fff;border:0;border-radius:40px;padding:14px 40px;min-height:52px;cursor:pointer}
+.btn:active{transform:scale(.96)}
+#resScore{font-family:'Dela Gothic One',sans-serif;font-size:48px;margin:0}
+#resRank{font-size:20px;font-weight:900;margin:0;background:#111;color:#fff;padding:4px 16px;border-radius:20px}
+#resLine{font-weight:900;font-size:17px;margin:0}
+#best{font-size:14px;color:#555;margin:0}
+/* title demo */
+#demo{z-index:11;padding:0;background:#f6f4ee;cursor:pointer}
+#dStage{position:relative;width:100%;height:100%;overflow:hidden;background:repeating-linear-gradient(90deg,#f6f4ee 0 46px,#efece4 46px 48px)}
+#dStage .ground{position:absolute;left:0;right:0;bottom:0;height:28%;background:#fff;border-top:3px solid #111}
+#dStage .aw{position:absolute;left:0;right:0;bottom:28%;height:22px;background:repeating-linear-gradient(90deg,#111 0 24px,#fff 24px 48px);border-top:3px solid #111;border-bottom:3px solid #111}
+.actor{position:absolute;mix-blend-mode:multiply;opacity:0;pointer-events:none}
+#dHana{height:24%;left:0;right:0;margin:0 auto;bottom:2%}
+#dTake{height:22%;left:62%;top:34%}
+#dGoro{height:22%;left:8%;top:34%}
+#dCloud{height:34%;left:0;right:0;margin:0 auto;top:24%}
+#dBoro{height:22%;left:0;right:0;margin:0 auto;top:30%}
+.dsay{position:absolute;background:#fff;border:2.5px solid #111;border-radius:18px;padding:8px 12px;font-weight:900;font-size:16px;line-height:1.35;opacity:0;pointer-events:none;white-space:nowrap}
+#dSay{right:6%;bottom:22%}
+#dSay2{left:8%;top:24%}
+.dsfx{position:absolute;font-family:'Dela Gothic One',sans-serif;font-size:40px;opacity:0;pointer-events:none;text-shadow:3px 3px 0 #fff,-3px -3px 0 #fff,3px -3px 0 #fff,-3px 3px 0 #fff}
+#dSfx1{left:8%;top:18%;rotate:-12deg}
+#dSfx2{right:8%;top:52%;rotate:10deg}
+#dLogo{position:absolute;left:0;right:0;top:12%;text-align:center;font-size:44px;line-height:1.15;opacity:0;pointer-events:none;text-shadow:4px 4px 0 #fff,-4px -4px 0 #fff,4px -4px 0 #fff,-4px 4px 0 #fff}
+#dSkip{position:absolute;left:0;right:0;bottom:3%;text-align:center;font-size:13px;font-weight:900;color:#555;z-index:2}
+#dSkip span{background:#fff;padding:3px 10px;border-radius:10px;border:2px solid #111;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+#replay{background:none;border:2px solid #111;border-radius:30px;padding:8px 18px;font-family:inherit;font-weight:900;font-size:14px;min-height:44px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <div class="score">パン <span id="score">0</span></div>
+    <div id="hearts"></div>
+    <div class="score"><span id="time">60</span>秒</div>
+  </div>
+  <div id="timebar"><div id="timefill"></div></div>
+  <div id="field"></div>
+  <div id="shop">
+    <div id="awning"></div>
+    <div id="sign">ハナコのパン屋</div>
+    <img id="hanako" src="img/p01.jpg" alt="ハナコ">
+    <div id="say"></div>
+  </div>
+
+  <div class="screen" id="start">
+    <h1>パン屋の前で<br>大げんか!</h1>
+    <img src="img/p01.jpg" alt="">
+    <div class="rules">
+      <p>・お客さんを<b>タップ</b>してパンを渡そう</p>
+      <p>・ダンディ・ゴロウは<b>レア客</b>(3点)</p>
+      <p>・ケンカ雲が出たら<b>連打</b>で止めよう</p>
+      <p>・止められないと店が傷む。3回で閉店!</p>
+    </div>
+    <button class="btn" id="startBtn">開店!</button>
+    <button id="replay">デモをもう一度見る</button>
+    <p id="best"></p>
+  </div>
+
+  <div class="screen" id="demo" aria-label="タイトルデモ">
+    <div id="dStage">
+      <div class="aw"></div><div class="ground"></div>
+      <img class="actor" id="dGoro" src="img/p08.jpg" alt="">
+      <img class="actor" id="dTake" src="img/p02.jpg" alt="">
+      <img class="actor" id="dCloud" src="img/p13.jpg" alt="">
+      <img class="actor" id="dBoro" src="img/p14.jpg" alt="">
+      <img class="actor" id="dHana" src="img/p01.jpg" alt="">
+      <div class="dsfx" id="dSfx1">ドカン!</div>
+      <div class="dsfx" id="dSfx2">バキッ!</div>
+      <div class="dsay" id="dSay"></div>
+      <div class="dsay" id="dSay2"></div>
+      <div class="dela" id="dLogo">パン屋の前で<br>大げんか!</div>
+      <div id="dSkip"><span>タップでスキップ</span></div>
+    </div>
+  </div>
+
+  <div class="screen hide" id="result">
+    <img id="resImg" src="img/p15.jpg" alt="">
+    <p id="resLine"></p>
+    <p id="resScore">0</p>
+    <p id="resRank"></p>
+    <button class="btn" id="retryBtn">もう一回</button>
+    <p id="best2" style="font-size:14px;color:#555;margin:0"></p>
+  </div>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const field=$('field'), app=$('app');
+const NORMAL=['p02','p03','p04','p05','p06'];
+const GAME_TIME=60, MAX_HP=3;
+let score,hp,timeLeft,running,ents,lastT,spawnT,fightT,elapsed,sayTimer;
+
+const heartSVG=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.5 2.8 4.5 6.6 4.5c2.2 0 3.6 1.2 5.4 3.2 1.8-2 3.2-3.2 5.4-3.2 3.8 0 5.7 4 4.2 7.3C19.5 16.4 12 21 12 21z" fill="${on?'#111':'none'}" stroke="#111" stroke-width="2"/></svg>`;
+function drawHearts(){ $('hearts').innerHTML=[0,1,2].map(i=>heartSVG(i<hp)).join(''); }
+
+function getBest(){ try{return +localStorage.getItem('panya_best')||0}catch(e){return 0} }
+function setBest(v){ try{localStorage.setItem('panya_best',v)}catch(e){} }
+function showBest(){ const b=getBest(); $('best').textContent=b?`ハイスコア:${b}`:''; }
+
+function say(text,angry){
+  const s=$('say'); s.textContent=text; s.classList.add('on');
+  $('hanako').src=angry?'img/p15.jpg':'img/p01.jpg';
+  clearTimeout(sayTimer);
+  sayTimer=setTimeout(()=>{s.classList.remove('on');$('hanako').src='img/p01.jpg'},angry?1100:700);
+}
+function pop(x,y,text){
+  const p=document.createElement('div'); p.className='pop'; p.textContent=text;
+  p.style.left=x+'px'; p.style.top=y+'px'; field.appendChild(p);
+  setTimeout(()=>p.remove(),800);
+}
+function freeSpot(w,h){
+  const W=field.clientWidth, H=field.clientHeight;
+  for(let k=0;k<20;k++){
+    const x=Math.random()*(W-w), y=10+Math.random()*(H-h-10);
+    if(ents.every(e=>Math.abs(e.x-x)>w*0.9||Math.abs(e.y-y)>h*0.85)) return {x,y};
+  }
+  return null;
+}
+
+function spawnCustomer(){
+  const rare=Math.random()<0.12;
+  const spot=freeSpot(96,130); if(!spot) return;
+  const el=document.createElement('div'); el.className='cust'+(rare?' rare':'');
+  el.style.left=spot.x+'px'; el.style.top=spot.y+'px';
+  el.innerHTML=`<img src="img/${rare?'p08':NORMAL[Math.random()*NORMAL.length|0]}.jpg" alt=""><div class="pat"><i></i></div>`;
+  const life=Math.max(2.2,4.5-elapsed*0.04);
+  const e={type:'c',el,x:spot.x,y:spot.y,life,t:life,rare};
+  el.addEventListener('pointerdown',ev=>{ev.preventDefault();serve(e)});
+  field.appendChild(el); ents.push(e);
+}
+function serve(e){
+  if(!running||e.dead) return;
+  e.dead=true; const pts=e.rare?3:1; score+=pts; $('score').textContent=score;
+  pop(e.x+48,e.y+20,e.rare?'+3 まいど!':'+1');
+  say(e.rare?'あら、素敵なおじさま♪':['まいど!','ありがとう!','また来てね♪'][Math.random()*3|0]);
+  e.el.classList.add('served'); remove(e,400);
+}
+function spawnFight(){
+  const spot=freeSpot(150,175); if(!spot) return;
+  const el=document.createElement('div'); el.className='cloud';
+  el.style.left=spot.x+'px'; el.style.top=spot.y+'px';
+  const need=4+Math.min(4,Math.floor(elapsed/15));
+  const life=Math.max(2.6,4-elapsed*0.02);
+  const sfx=['ドカン!','バキッ!','ボコッ!','ドタバタ!'][Math.random()*4|0];
+  el.innerHTML=`<img src="img/p13.jpg" alt=""><div class="sfx">${sfx}</div><div class="ring"><i></i></div><div class="hp"></div>`;
+  const e={type:'f',el,x:spot.x,y:spot.y,need,hit:0,life,t:life};
+  drawHP(e);
+  el.addEventListener('pointerdown',ev=>{ev.preventDefault();hitFight(e)});
+  field.appendChild(el); ents.push(e);
+  say('ちょっと!?',false);
+}
+function drawHP(e){ e.el.querySelector('.hp').innerHTML='<b></b>'.repeat(e.need-e.hit); }
+function hitFight(e){
+  if(!running||e.dead) return;
+  e.hit++; drawHP(e);
+  e.el.classList.add('hit'); setTimeout(()=>e.el.classList.remove('hit'),60);
+  if(e.hit>=e.need){
+    e.dead=true; score+=2; $('score').textContent=score;
+    pop(e.x+75,e.y+40,'+2 ストップ!');
+    say('店の前でケンカしない!',true);
+    e.el.classList.add('leave'); remove(e,350);
+  }
+}
+function remove(e,ms){ ents=ents.filter(x=>x!==e); setTimeout(()=>e.el.remove(),ms); }
+function damage(e){
+  e.dead=true; hp--; drawHearts();
+  app.classList.remove('shake'); void app.offsetWidth; app.classList.add('shake');
+  pop(e.x+75,e.y+40,'ガシャーン!');
+  e.el.classList.add('leave'); remove(e,350);
+  if(hp<=0) end(false);
+}
+
+function loop(now){
+  if(!running) return;
+  const dt=Math.min(0.1,(now-lastT)/1000); lastT=now; elapsed+=dt; timeLeft-=dt;
+  $('time').textContent=Math.max(0,Math.ceil(timeLeft));
+  $('timefill').style.width=Math.max(0,timeLeft/GAME_TIME*100)+'%';
+  spawnT-=dt; fightT-=dt;
+  if(spawnT<=0){ spawnCustomer(); spawnT=Math.max(0.55,1.4-elapsed*0.015)*(0.7+Math.random()*0.6); }
+  if(fightT<=0){ spawnFight(); fightT=Math.max(2.8,6.5-elapsed*0.06)*(0.8+Math.random()*0.5); }
+  for(const e of ents.slice()){
+    if(e.dead) continue;
+    e.t-=dt;
+    const bar=e.el.querySelector(e.type==='c'?'.pat i':'.ring i');
+    if(bar) bar.style.width=Math.max(0,e.t/e.life*100)+'%';
+    if(e.t<=0){
+      if(e.type==='c'){ e.dead=true; e.el.classList.add('leave'); remove(e,350); }
+      else damage(e);
+    }
+  }
+  if(timeLeft<=0 && running) end(true);
+  if(running) requestAnimationFrame(loop);
+}
+
+function start(){
+  score=0; hp=MAX_HP; timeLeft=GAME_TIME; elapsed=0; ents=[]; spawnT=0.3; fightT=4;
+  field.innerHTML=''; $('score').textContent='0'; drawHearts();
+  $('start').classList.add('hide'); $('result').classList.add('hide');
+  $('hanako').src='img/p01.jpg'; running=true; lastT=performance.now();
+  say('いらっしゃいませ〜♪');
+  requestAnimationFrame(loop);
+}
+function end(timeUp){
+  running=false;
+  setTimeout(()=>{
+    field.innerHTML=''; ents=[];
+    const best=Math.max(getBest(),score); setBest(best);
+    $('resImg').src=timeUp?'img/p15.jpg':'img/p14.jpg';
+    $('resLine').textContent=timeUp?'本日の営業終了!よくやった!':'ず…ずびばぜん…(閉店)';
+    $('resScore').textContent=score+'点';
+    $('resRank').textContent=score>=40?'伝説のハナコ':score>=20?'商店街の番長':'看板娘';
+    $('best2').textContent='ハイスコア:'+best;
+    $('result').classList.remove('hide');
+  },timeUp?200:600);
+}
+/* ---------- title demo ---------- */
+let demoTimers=[], demoAnims=[], idleTimer=null;
+const D=id=>$(id);
+function A(el,frames,opt){ const a=el.animate(frames,Object.assign({fill:'forwards',easing:'ease-out'},opt)); demoAnims.push(a); return a; }
+function at(ms,fn){ demoTimers.push(setTimeout(fn,ms)); }
+function bubble(el,text){ el.textContent=text; A(el,[{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'scale(1)'}],{duration:200,easing:'cubic-bezier(.3,1.6,.5,1)'}); }
+function hide(el,d){ A(el,[{opacity:1},{opacity:0}],{duration:d||200}); }
+function clearDemo(){
+  demoTimers.forEach(clearTimeout); demoTimers=[];
+  demoAnims.forEach(a=>a.cancel()); demoAnims=[];
+  D('dHana').src='img/p01.jpg';
+}
+function runDemo(){
+  clearTimeout(idleTimer); clearDemo();
+  D('demo').classList.remove('hide');
+  const stage=D('dStage');
+  // 1. Hanako opens the shop
+  at(100,()=>{ A(D('dHana'),[{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:'translateY(0)'}],{duration:450}); });
+  at(500,()=>bubble(D('dSay'),'いらっしゃいませ〜♪'));
+  // 2. Goro (left) and Takeshi (right) walk in
+  at(1500,()=>{
+    hide(D('dSay'));
+    A(D('dGoro'),[{opacity:1,transform:'translateX(-260px) rotate(-6deg)'},{opacity:1,transform:'translateX(-150px) rotate(6deg)'},{opacity:1,transform:'translateX(-60px) rotate(-6deg)'},{opacity:1,transform:'translateX(0) rotate(0)'}],{duration:1000,easing:'linear'});
+    A(D('dTake'),[{opacity:1,transform:'translateX(260px) rotate(6deg)'},{opacity:1,transform:'translateX(150px) rotate(-6deg)'},{opacity:1,transform:'translateX(60px) rotate(6deg)'},{opacity:1,transform:'translateX(0) rotate(0)'}],{duration:1000,easing:'linear'});
+  });
+  at(2600,()=>{ bubble(D('dSay2'),'なんだとコラ!'); });
+  // 3. They clash -> fight cloud
+  at(3300,()=>{
+    hide(D('dSay2'),120);
+    A(D('dGoro'),[{opacity:1,transform:'translateX(0)'},{opacity:0,transform:'translateX(90px) scale(.7)'}],{duration:220,easing:'ease-in'});
+    A(D('dTake'),[{opacity:1,transform:'translateX(0)'},{opacity:0,transform:'translateX(-90px) scale(.7)'}],{duration:220,easing:'ease-in'});
+  });
+  at(3500,()=>{
+    A(D('dCloud'),[{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'scale(1.1)'},{opacity:1,transform:'scale(1)'}],{duration:300});
+    A(D('dCloud'),[{rotate:'-4deg'},{rotate:'4deg'}],{duration:120,iterations:14,direction:'alternate',composite:'add',fill:'none'});
+    A(stage,[{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:250,fill:'none'});
+    A(D('dSfx1'),[{opacity:0,transform:'scale(2.5)'},{opacity:1,transform:'scale(1)'}],{duration:220});
+  });
+  at(3900,()=>A(D('dSfx2'),[{opacity:0,transform:'scale(2.5)'},{opacity:1,transform:'scale(1)'}],{duration:220}));
+  // 4. Hanako gets angry
+  at(5000,()=>{
+    D('dHana').src='img/p15.jpg';
+    A(D('dHana'),[{opacity:1,transform:'scale(1)'},{opacity:1,transform:'scale(1.35) translateY(-14px)'},{opacity:1,transform:'scale(1.25) translateY(-10px)'}],{duration:280});
+    bubble(D('dSay'),'店の前でケンカしない!');
+    A(stage,[{transform:'translateY(-6px)'},{transform:'translateY(6px)'},{transform:'translateY(0)'}],{duration:220,fill:'none'});
+  });
+  // 5. Cloud clears, Goro is beaten up
+  at(6300,()=>{
+    hide(D('dCloud'),250); hide(D('dSfx1'),200); hide(D('dSfx2'),200);
+    A(D('dBoro'),[{opacity:0,transform:'translateY(-120px) rotate(-30deg)'},{opacity:1,transform:'translateY(0) rotate(8deg)'},{opacity:1,transform:'translateY(0) rotate(0)'}],{duration:500,delay:150,easing:'cubic-bezier(.3,1.4,.5,1)'});
+  });
+  at(6900,()=>bubble(D('dSay2'),'ず…ずびばぜん…'));
+  // 6. Logo slam
+  at(8000,()=>{
+    hide(D('dSay')); hide(D('dSay2'));
+    A(D('dLogo'),[{opacity:0,transform:'scale(3) rotate(-8deg)'},{opacity:1,transform:'scale(.92) rotate(0)'},{opacity:1,transform:'scale(1)'}],{duration:380,easing:'ease-in'});
+  });
+  at(8300,()=>A(stage,[{transform:'translateY(-10px)'},{transform:'translateY(10px)'},{transform:'translateY(-4px)'},{transform:'translateY(0)'}],{duration:300,fill:'none'}));
+  at(10000,endDemo);
+}
+function endDemo(){
+  clearDemo();
+  D('demo').classList.add('hide');
+  clearTimeout(idleTimer);
+  idleTimer=setTimeout(()=>{ if(!running && !$('start').classList.contains('hide')) runDemo(); },20000);
+}
+D('demo').addEventListener('pointerdown',e=>{e.preventDefault();endDemo();});
+$('replay').addEventListener('click',runDemo);
+
+$('startBtn').addEventListener('click',()=>{clearTimeout(idleTimer);start();});
+$('retryBtn').addEventListener('click',start);
+hp=MAX_HP; drawHearts(); showBest();
+runDemo();
+})();
+</script>
+</body>
+</html>
