@@ -1087,6 +1087,25 @@ requestAnimationFrame(loop);
   css.textContent='html,body{overscroll-behavior:none}button,a,input,select,label{touch-action:manipulation}img{-webkit-user-drag:none;-webkit-touch-callout:none}';
   document.head.appendChild(css);
 })();
+/* Stop game sound when the page goes to the background (tab switch, home button, app switcher).
+   Without this the looping silent <audio> keeps the iOS audio session alive and BGM plays on. */
+(function(){
+  function A(){ return typeof actx!=='undefined'?actx:null; }
+  function S(){ return typeof silentEl!=='undefined'?silentEl:null; }
+  function bgPause(){
+    var a=A(), s=S();
+    try{ if(a&&a.state==='running') a.suspend(); }catch(e){}
+    try{ if(s) s.pause(); }catch(e){}
+  }
+  function fgResume(){
+    var a=A(), s=S();
+    try{ if(a&&a.state!=='running') a.resume(); }catch(e){}
+    try{ if(s) s.play().catch(function(){}); }catch(e){}
+  }
+  document.addEventListener('visibilitychange',function(){ if(document.hidden) bgPause(); else fgResume(); });
+  window.addEventListener('pagehide',bgPause);
+  window.addEventListener('freeze',bgPause);
+})();
 </script>
 </body>
 </html>
