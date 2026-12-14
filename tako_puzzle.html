@@ -12,6 +12,10 @@
 <meta name="theme-color" content="#020617">
 <title>TAKO TAKO PUZZLE</title>
 <style>
+/* Studio T2R0 表記だけに使う自作フォント ZabuMoji（使う文字だけを切り出したもの）。太字は持たないので、無理に太らせない */
+@font-face{font-family:'ZabuMoji';src:url('zabumoji-t2r0.woff2') format('woff2');font-display:swap}
+.by,.t2r0{font-family:'ZabuMoji',sans-serif !important;font-synthesis:none}
+
 :root{--tk:#d94a4a;--am:#e08a00;--bg:#ffffff;--ink:#1d2b3a}
 *{box-sizing:border-box;touch-action:manipulation}
 #board,#board *{touch-action:none}   /* board taps never pan or zoom (iPhone double-tap zoom) */
@@ -100,7 +104,7 @@ body.opening h1.main,body.opening .by.main,body.opening .rule,body.opening #size
   <button class="btn" id="snd">♪ SOUND ON</button>
   <button class="btn" id="quit">QUIT</button>
 </div>
-<div class="foot">Studio T2R0 © / 音は最初のタップのあとに鳴ります<br>Sound starts after your first tap</div>
+<div class="foot"><span class="t2r0">Studio T2R0 ©</span> / 音は最初のタップのあとに鳴ります<br>Sound starts after your first tap</div>
 <div id="title">
   <div class="top"><h1 id="th"></h1><div class="by" id="credit2"></div></div>
   <div class="bottom">
