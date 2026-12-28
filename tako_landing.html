@@ -744,16 +744,6 @@ function drawBackground(){
       if(k%3===1){ ctx.fillStyle="#1e6a38"; ctx.fillRect(w.x+off+10, groundY-k*6-6, 5, 6); }
     }
   }
-  // landing marker line
-  ctx.save();
-  ctx.globalAlpha = Math.max(0, (app-0.5)*2);
-  ctx.strokeStyle = "rgba(38,255,230,0.5)";
-  ctx.setLineDash([6,6]);
-  ctx.beginPath();
-  ctx.moveTo(0, BASE_Y+player.h/2);
-  ctx.lineTo(BW, BASE_Y+player.h/2);
-  ctx.stroke();
-  ctx.restore();
 }
 /* ---------- pixel-art fish ---------- */
 // body 11 x 6 cells, facing right. B = body, L = belly, E = eye
